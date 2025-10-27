@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Barcha maqolalar{% endblock %}
+
+{% block content %}
+<div class="text-center mb-5">
+    <h1 class="fw-bold">📰 Barcha maqolalar</h1>
+    <p class="text-muted">Eng so‘nggi maqolalarni shu yerda o‘qing</p>
+</div>
+
+{% if articles %}
+    <div class="row">
+        {% for article in articles %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <h5 class="card-title text-primary fw-semibold">{{ article.title }}</h5>
+                        <p class="card-text text-muted small">
+                            {{ article.content|truncatewords:25 }}
+                        </p>
+                        <button class="btn btn-outline-secondary btn-sm" disabled>📘 Batafsil (tez orada)</button>
+                    </div>
+                    <div class="card-footer bg-transparent text-muted small">
+                        {{ article.created_at|date:"d M, Y" }}
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-info text-center" role="alert">
+        Hozircha hech qanday maqola mavjud emas.
+    </div>
+{% endif %}
+
+<!-- 🔹 Zamonaviy Pagination -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Sahifalash" class="mt-4">
+    <ul class="pagination justify-content-center flex-wrap">
+
+        <!-- Dastlabki sahifa -->
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1{% if query %}&q={{ query }}{% endif %}" aria-label="Birinchi">
+                    <span aria-hidden="true">« Birinchi</span>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">« Birinchi</span></li>
+        {% endif %}
+
+        <!-- Oldingi sahifa -->
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" aria-label="Oldingi">
+                    <span aria-hidden="true">&lsaquo;</span>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">&lsaquo;</span></li>
+        {% endif %}
+
+        <!-- Raqamli sahifalar -->
+        {% for i in page_obj.paginator.page_range %}
+            {% if i == page_obj.number %}
+                <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+            {% elif i >= page_obj.number|add:-2 and i <= page_obj.number|add:2 %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ i }}{% if query %}&q={{ query }}{% endif %}">{{ i }}</a>
+                </li>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Keyingi sahifa -->
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}" aria-label="Keyingi">
+                    <span aria-hidden="true">&rsaquo;</span>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">&rsaquo;</span></li>
+        {% endif %}
+
+        <!-- Oxirgi sahifa -->
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}" aria-label="Oxirgi">
+                    <span aria-hidden="true">Oxirgi »</span>
+                </a>
+            </li>
+        {% else %}
+            <li class="page-item disabled"><span class="page-link">Oxirgi »</span></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
